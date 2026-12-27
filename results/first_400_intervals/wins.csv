@@ -1,0 +1,9 @@
+scenario,goodput_mbps|vanilla,goodput_mbps|cubic (same time),goodput_mbps|bbr (same time),drop_rate_pct|vanilla,drop_rate_pct|cubic (same time),drop_rate_pct|bbr (same time),unique_arrival_mbps|vanilla,unique_arrival_mbps|cubic (same time),unique_arrival_mbps|bbr (same time)
+bw_low,7,0,0,4,0,0,7,10,10
+bw_high,8,10,4,5,0,0,5,10,10
+lat_low,6,0,0,6,0,0,5,10,10
+lat_high,5,1,0,3,0,0,6,10,10
+q_low,4,0,0,3,0,0,6,10,10
+loss_low,2,0,0,4,0,0,2,9,10
+loss_high,5,2,0,3,0,0,5,10,10
+ALL (mean of 7),7,0,0,4,0,0,4,10,10
