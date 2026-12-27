@@ -16,11 +16,12 @@ The models were first trained for the first author's master's thesis.
 | `agent/` | Gym environment, training, reward screening, and SHAP analysis |
 | `evaluation/full_length/` | Full-length runs, statistics, and figures |
 | `evaluation/perturbation_test.py` | Perturbation test across the ten penalized policies |
+| `evaluation/extra_checks.py` | Interval lengths, and SHAP importance when a feature is nonzero |
 | `models/` | Final models: `delta2.5_N20_seed*` (with penalty) and `delta0_N20_seed*` (without) |
 | `data/` | Reward screening runs and the evaluation telemetry used for SHAP |
 | `results/` | Final results as CSV files (`nolimit_*` are the full-length runs) |
 | `results/first_400_intervals/` | Comparison over the agent's first 400 intervals |
-| `figures/` | Figures used in the paper |
+| `figures/` | Figures used in the paper, plus the training curves |
 
 ## Requirements
 
@@ -72,6 +73,7 @@ From the repository root:
 unzip data/eval/proposed_telemetry.zip -d data/eval
 python agent/shap_analysis.py
 python evaluation/perturbation_test.py
+python evaluation/extra_checks.py
 ```
 
 ## Known issues
@@ -86,6 +88,10 @@ python evaluation/perturbation_test.py
   or after 1 s. During loss recovery this can be a single ACK, much shorter than one RTT.
   Training episodes are limited to 400 intervals; the reported evaluation runs for the
   full simulated duration.
+- **Variance window:** the penalty's window counts intervals, not time, so most windows are
+  shorter than one RTT.
+- **Window update:** the action is applied at each new cumulative ACK, so it can compound
+  within an interval. It is not applied during fast recovery.
 - **Loss and RTT:** the agent's loss count includes only retransmission timeouts, and its
   RTT sample is rarely updated during loss recovery. The paper reports packet drops and
   packet-measured RTT.
