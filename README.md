@@ -9,21 +9,32 @@ The models were first trained for the first author's master's thesis.
 
 | Folder | What it holds |
 |---|---|
-| `simulator/` | ns-3 simulation, the C++ TCP agent, and the version that logs goodput and packet RTT |
-| `agent/` | Gym environment, training, evaluation, reward screening, and SHAP analysis |
-| `evaluation/` | Full-length evaluation, statistics, figures, and the perturbation test |
+| `simulator/` | ns-3 simulation and C++ TCP agent used for training |
+| `simulator/goodput_logging/` | Simulator used for the reported evaluation (Table III, Fig. 2) |
+| `simulator/window_logging/` | Same simulator with congestion window logging (Fig. 3) |
+| `simulator/patches/` | NumPy 2 fix for ns3-gym |
+| `agent/` | Gym environment, training, reward screening, and SHAP analysis |
+| `evaluation/full_length/` | Full-length runs, statistics, and figures |
+| `evaluation/perturbation_test.py` | Perturbation test across the ten penalized policies |
 | `models/` | Final models: `delta2.5_N20_seed*` (with penalty) and `delta0_N20_seed*` (without) |
 | `data/` | Reward screening runs and the evaluation telemetry used for SHAP |
-| `results/`, `figures/` | Tables and figures reported in the paper |
+| `results/` | Final results as CSV files (`nolimit_*` are the full-length runs) |
+| `results/first_400_intervals/` | Comparison over the agent's first 400 intervals |
+| `figures/` | Figures used in the paper |
 
 ## Requirements
 
-ns-3.40 with the ns3-gym (opengym) module, and the Python packages in `env-lock.txt`.
+- ns-3.40 with the ns3-gym (opengym) module
+- The Python packages listed in `env-lock.txt`
 
 ## Build
 
-Copy the files in `simulator/` to `contrib/opengym/examples/rl-cc-train/` inside ns-3.40,
-then:
+1. Copy the `.cc` and `.h` files directly inside `simulator/` to
+   `contrib/opengym/examples/rl-cc-train/` in ns-3.40.
+2. Copy only the `rl-cc-train` block from `simulator/opengym_examples_CMakeLists.txt`
+   into `contrib/opengym/examples/CMakeLists.txt`.
+3. Apply the ns3-gym fix described in `simulator/patches/README.txt`.
+4. Build ns-3 and set its location:
 
 ```bash
 cd <ns-3.40>
@@ -31,7 +42,10 @@ cd <ns-3.40>
 export NS3_DIR=$(pwd)
 ```
 
-## Run
+To build a logging version, copy its files into `rl-cc-train/` in place of the
+originals and build again.
+
+## Train
 
 From `agent/`, one seed shown:
 
@@ -41,7 +55,18 @@ python train.py --variant vanilla  --seed 0 --delta 0.0 --n-var 20
 python sweep_delta.py                 # reward screening
 ```
 
-SHAP analysis and perturbation test, from the repository root:
+## Evaluate
+
+The scripts in `evaluation/full_length/` produced the reported results. They read from
+`~/goodput_check` and `~/thesis-cc`, so change those paths at the top of each script
+before running them.
+
+The statistics use the seed as the unit: the ten episodes are averaged within each seed
+before the paired comparisons.
+
+## SHAP analysis and perturbation test
+
+From the repository root:
 
 ```bash
 unzip data/eval/proposed_telemetry.zip -d data/eval
@@ -70,13 +95,3 @@ The training code is kept as it was used, including these issues.
 ## License
 
 GPL-2.0, the license of ns-3 and the ns3-gym code this work builds on. See `LICENSE`.
-
-## Reported evaluation
-
-- `simulator/goodput_logging/`: simulator used for Table III and Fig. 2
-- `simulator/window_logging/`: same simulator with congestion window logging (Fig. 3)
-- `simulator/opengym_examples_CMakeLists.txt`: replaces `contrib/opengym/examples/CMakeLists.txt`
-- `evaluation/full_length/`: scripts for the full-length runs, statistics, and figures
-- `results/first_400_intervals/`: comparison over the agent's first 400 intervals
-
-To build either logging version, copy its files into `rl-cc-train/` in place of the originals and run `./ns3 build`.
