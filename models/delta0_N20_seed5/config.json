@@ -1,0 +1,9 @@
+{
+  "seed": 5,
+  "delta": 0.0,
+  "n_var": 20,
+  "timesteps": 4000000,
+  "n_envs": 4,
+  "out": null,
+  "log_telemetry": false
+}
