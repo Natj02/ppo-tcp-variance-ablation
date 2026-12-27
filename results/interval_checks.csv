@@ -1,0 +1,8 @@
+quantity,value
+median_interval_ms,3.32
+share_shorter_than_tenth_of_base_rtt,0.9656057513218245
+share_closed_by_one_acked_segment,0.9640435138545796
+share_20_interval_windows_below_one_base_rtt,0.8201984033149793
+share_loss_feature_nonzero,0.005474328581287165
+share_gradient_feature_nonzero,0.017299021343087723
+share_actions_at_limit,0.7067319207656036
