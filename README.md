@@ -16,7 +16,8 @@ The models were first trained for the first author's master's thesis.
 | `agent/` | Gym environment, training, reward screening, and SHAP analysis |
 | `evaluation/full_length/` | Full-length runs, statistics, and figures |
 | `evaluation/perturbation_test.py` | Perturbation test across the ten penalized policies |
-| `evaluation/extra_checks.py` | Interval lengths, and SHAP importance when a feature is nonzero |
+| `evaluation/extra_checks.py` | Interval lengths, SHAP importance when a feature is nonzero, and example decisions |
+| `evaluation/unpaired_check.py` | Paired tests repeated as unpaired Welch tests |
 | `models/` | Final models: `delta2.5_N20_seed*` (with penalty) and `delta0_N20_seed*` (without) |
 | `data/` | Reward screening runs and the evaluation telemetry used for SHAP |
 | `results/` | Final results as CSV files (`nolimit_*` are the full-length runs) |
