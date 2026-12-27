@@ -3,7 +3,8 @@
   unzip data/eval/proposed_telemetry.zip -d data/eval
   python evaluation/extra_checks.py
 
-Writes results/interval_checks.csv and results/shap/conditional_importance.csv.
+Writes results/interval_checks.csv and, in results/shap/, conditional_importance.csv,
+local_attributions.csv (three example decisions, seed 0), and direction_by_policy.csv.
 The duplicated queue scenario (q_high) is left out of the interval checks.
 Conditional SHAP explains every interval in which the given feature is nonzero;
 the pooled column uses the paper's sampling (100 background, 4,000 explained),
@@ -65,9 +66,34 @@ def conditional(d):
     return t.rename_axis("feature")
 
 
+EXAMPLES = {"a": ("q_low", 5, 14), "b": ("loss_low", 0, 5), "c": ("lat_low", 5, 11)}      # scenario, episode, step
+
+
+def local(d):
+    """Example decisions for seed 0, and the mean SHAP value of low throughput / high latency ratio per policy."""
+    d = d[d.watchdog == 0]; rows, sign = [], []
+    for s in range(10):
+        folder = ROOT / "models" / f"delta2.5_N20_seed{s}"
+        norm, act = load_actor(folder); e = d[d.seed == s].reset_index(drop=True); raw = e[COLS].to_numpy(np.float32); x = norm(raw)
+        ex = shap.DeepExplainer(network(folder), torch.tensor(x[np.random.default_rng(20260804).choice(len(x), 100, replace=False)]))
+        val = lambda z: np.asarray(ex.shap_values(torch.tensor(z), check_additivity=False)).reshape(len(z), 6)
+        if s == 0:
+            for k, (sc, ep, st) in EXAMPLES.items():
+                i = e.index[(e.scenario == sc) & (e.episode == ep) & (e.step == st)]
+                out = float(act(x[i])[0]); v = val(x[i])[0]
+                rows += [dict(decision=k, scenario=sc, episode=ep, step=st, base_value=float(np.ravel(ex.expected_value)[0]), actor_output=out,
+                              applied_action=float(np.clip(out, -1, 1)), feature=f, raw_value=raw[i][0][j], shap=v[j]) for j, f in enumerate(FEATS)]
+        g = np.random.default_rng(1).choice(len(x), 4000, replace=False); v, q = val(x[g]), raw[g]
+        sign.append(dict(seed=s, mean_shap_throughput_below_half=v[q[:, 5] < 0.5, 5].mean(), mean_shap_latency_ratio_above_1_5=v[q[:, 1] >= 1.5, 1].mean()))
+    return pd.DataFrame(rows).round(4), pd.DataFrame(sign).round(4)
+
+
 if __name__ == "__main__":
     tel = pd.concat([pd.read_csv(ROOT / "data" / "eval" / f"proposed_seed{s}_telemetry.csv") for s in range(10)])
     a, b = intervals(tel), conditional(tel)
+    l, g = local(tel)
+    l.to_csv(ROOT / "results" / "shap" / "local_attributions.csv", index=False)
+    g.to_csv(ROOT / "results" / "shap" / "direction_by_policy.csv", index=False)
     a.rename("value").rename_axis("quantity").to_csv(ROOT / "results" / "interval_checks.csv")
     b.to_csv(ROOT / "results" / "shap" / "conditional_importance.csv")
-    print(a.round(4).to_string(), "\n"); print(b.round(3).T.to_string())
+    print(a.round(4).to_string(), "\n"); print(b.round(3).T.to_string(), "\n"); print(l.to_string(index=False), "\n"); print(g.to_string(index=False))
